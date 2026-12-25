@@ -112,7 +112,7 @@ function mergeIn(st,meta){const e=ST();for(const[k,v]of Object.entries(st||{})){
  try{localStorage.setItem("qa_st",JSON.stringify(e));localStorage.setItem("qa_meta",JSON.stringify(M))}catch(x){}}
 function PUSH(){if(!DB)return;clearTimeout(_pt);_pt=setTimeout(async()=>{try{const g={};for(const[k,v]of Object.entries(ST())){(g[shard(k)]=g[shard(k)]||{})[k]=v}g.meta=META();
  const col=DB.collection("data/users/"+UID);for(const[id,o]of Object.entries(g)){const j=JSON.stringify(o);if(_last[id]===j)continue;await col.doc(id).set({json:j});_last[id]=j}SYNC="ok"}catch(e){SYNC="err"}const s=$("#sy");if(s)s.textContent=syncTxt()},2500)}
-function syncTxt(){return SYNC==="ok"?"Progreso guardado en tu cuenta de claude.ai: lo ves igual desde cualquier dispositivo.":SYNC==="err"?"No pude sincronizar con tu cuenta; queda guardado en este navegador.":SYNC==="wait"?"Sincronizando con tu cuenta…":"Progreso guardado solo en este navegador (usá «Copia de seguridad» en Mi progreso para llevarlo a otro)."}
+function syncTxt(){return SYNC==="ok"?"Progreso guardado en tu cuenta de claude.ai: lo ves igual desde cualquier dispositivo.":SYNC==="err"?"No pude sincronizar con tu cuenta; queda guardado en este navegador.":SYNC==="wait"?"Sincronizando con tu cuenta…":"Progreso guardado solo en este navegador (usá «Copia de seguridad» en Más para llevarlo a otro)."}
 async function initSync(){try{if(!window.claude||!claude.use)return;SYNC="wait";const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!d||!u){SYNC="local";return}
  UID=await u.id();if(!UID){SYNC="local";return}DB=d;const snap=await DB.collection("data/users/"+UID).get();
  for(const doc of snap.docs){const x=doc.data();if(!x||!x.json)continue;_last[doc.id]=x.json;const o=JSON.parse(x.json);if(doc.id==="meta")mergeIn(null,o);else mergeIn(o,null)}
@@ -398,7 +398,7 @@ function render(){if(!S.q)return home();if(S.fin)return fin();
  if(st===1)h+=`<div class="card"><h2>2. ${c.sec==="atl"?"¿Desde qué vista o plano está?":RX.includes(c.m)?"¿Qué proyección es?":"¿Qué plano de corte es?"}</h2><div class="opts">${planesFor(c).map(m=>`<button class="opt ${q.pl===m?"sel":""}" data-p="${m}">${PLN[m]}</button>`).join("")}</div></div>`;
  if(st===2&&q.ids.length){const r=q.ires[q.idi],key=q.ids[q.idi];
   const tit=(c.reg&&key===c.reg)?"¿Qué región o pieza se muestra?":c.col?`¿Qué estructura corresponde a este color? <span class="chip" style="background:${c.col[key]}"></span>`:c.num?`¿Qué estructura indica ${/^\d+$/.test(c.num[key])?"el número":"la marca"} <b>${c.num[key]}</b>?`:"¿Qué estructura señala la marca amarilla?";
-  h+=`<div class="card"><h2>3. ${tit} (${q.idi+1} de ${q.ids.length})</h2>${typedQ(c,key)?(r?`<div class="opt ${r.hit?"ok":"bad"}"><span>${r.hit?"Correcto":"Escribiste «"+r.pick+"»"}${r.hit?"":" · era <b>"+key+"</b>"}</span></div>`:`<input class="inp" id="ty" autocomplete="off" placeholder="Escribí el nombre de la estructura"><button class="btn" id="tb">Responder</button>${c.sec==="atl"&&key!==c.reg?`<button class="btn ghost" id="atx">Ver opciones</button>`:""}`):`<div class="opts">${q.idopts[q.idi].filter(o=>!(q.hid&&q.hid[q.idi]&&q.hid[q.idi].has(o))).map(o=>{const cls=r?(o===key?"ok":o===r.pick?"bad":""):"";return `<button class="opt ${cls}" data-id="${o}" ${r?"disabled":""}>${o}</button>`}).join("")}</div>`}${!r&&typedQ(c,key)&&q.hint&&q.hint[q.idi]?`<p class="fb">${hintTxt(key)}</p>`:""}${!r&&c.sec==="atl"&&key!==c.reg&&!typedQ(c,key)?`<button class="btn ghost" id="atx">Escribir la respuesta</button>`:""}${!r&&S.mode!=="exam"&&!(q.hid&&q.hid[q.idi])&&!(q.hint&&q.hint[q.idi])?`<button class="btn ghost" id="ht">Pista</button>`:""}${r&&S.mode!=="exam"?`<button class="btn" id="ni">${q.idi+1<q.ids.length?"Siguiente":"Ver resultado"}</button>`:""}</div>`}
+  h+=`<div class="card"><h2>3. ${tit} (${q.idi+1} de ${q.ids.length})</h2>${typedQ(c,key)?(r?`<div class="opt ${r.hit?"ok":"bad"}"><span>${r.hit?"Correcto":"Escribiste «"+r.pick+"»"}${r.hit?"":" · era <b>"+key+"</b>"}</span></div>${r.hit||r.ov?"":`<button class="btn ghost" id="ovr">Mi respuesta era correcta</button>`}`:`<input class="inp" id="ty" autocomplete="off" placeholder="Escribí el nombre de la estructura"><button class="btn" id="tb">Responder</button>${c.sec==="atl"&&key!==c.reg?`<button class="btn ghost" id="atx">Ver opciones</button>`:""}`):`<div class="opts">${q.idopts[q.idi].filter(o=>!(q.hid&&q.hid[q.idi]&&q.hid[q.idi].has(o))).map(o=>{const cls=r?(o===key?"ok":o===r.pick?"bad":""):"";return `<button class="opt ${cls}" data-id="${o}" ${r?"disabled":""}>${o}</button>`}).join("")}</div>`}${!r&&typedQ(c,key)&&q.hint&&q.hint[q.idi]?`<p class="fb">${hintTxt(key)}</p>`:""}${!r&&c.sec==="atl"&&key!==c.reg&&!typedQ(c,key)?`<button class="btn ghost" id="atx">Escribir la respuesta</button>`:""}${!r&&S.mode!=="exam"&&!(q.hid&&q.hid[q.idi])&&!(q.hint&&q.hint[q.idi])?`<button class="btn ghost" id="ht">Pista</button>`:""}${r&&S.mode!=="exam"?`<button class="btn" id="ni">${q.idi+1<q.ids.length?"Siguiente":"Ver resultado"}</button>`:""}</div>`}
  if(st===2&&!q.ids.length)h+=`<div class="card"><h2>3. Marcá las estructuras que se ven en este corte</h2><p class="fb">Hay ${q.opts.corr.length} correctas entre ${q.opts.list.length} opciones.</p><div class="opts">${q.opts.list.map(o=>`<button class="opt ${q.sel.has(o)?"sel":""}" data-o="${o}">${o}</button>`).join("")}</div><button class="btn" id="chk">Comprobar</button></div>`;
  if(st===3){const ok=(a,b)=>a===b;
   h+=`<div class="card"><h2>Resultado</h2><div class="opts"><div class="opt ${ok(q.mod,c.m)?"ok":"bad"}"><span><b>Estudio:</b> ${MODN[c.m]}${ok(q.mod,c.m)?"":` (elegiste ${q.mod})`}</span></div><div class="opt ${ok(q.pl,c.p)?"ok":"bad"}"><span><b>${c.sec==="atl"?"Vista":"Plano"}:</b> ${PLN[c.p]}${ok(q.pl,c.p)?"":` (elegiste ${q.pl})`}</span></div></div>
@@ -431,5 +431,181 @@ function fin(){const t=S.q.reduce((a,x)=>a+x.pts,0),m=S.q.reduce((a,x)=>a+x.max,
  ${weak.length?`<h2>Para repasar</h2><ul class="miss">${weak.map(c=>`<li>${c.sec==="atl"?c.tp+" · "+c.reg:"TP "+c.tp}, lámina ${c.pg} (${c.m}, ${c.p}): ${c.s.slice(0,4).join(", ")}</li>`).join("")}</ul>`:"<p>Sin errores.</p>"}
  <div class="row">${weak.length?`<button class="btn" id="rp">Repetir los fallados</button>`:""}<button class="btn ghost" id="hm">Volver al inicio</button></div></div>`;
  wireNav();const r=$("#rp");if(r)r.onclick=()=>start(weak);$("#hm").onclick=()=>{S={};home()}}
-home();initSync();
+initSync();
+</script>
+<style>
+/* ===== v8: capa de uso (barra inferior, inicio con resumen, Estudiar, Más) ===== */
+body.hasbn{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+#bn{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+#bn[hidden]{display:none}
+#bn button{flex:1;min-width:0;appearance:none;background:none;border:0;color:var(--mut);font:inherit;font-size:11px;padding:4px 0;cursor:pointer;min-height:52px;white-space:nowrap}
+#bn button b{display:block;font-size:19px;line-height:1;width:46px;margin:0 auto 3px;padding:4px 0;border-radius:12px;font-weight:400}
+#bn button.on{color:var(--acc);font-weight:700}#bn button.on b{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.hero{background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 50%,#04141a));color:var(--accfg);border-radius:14px;padding:16px 16px 14px}
+.hero h1{margin:0;font-size:calc(24px*var(--fz,1))}.hero .hs{opacity:.85;font-size:calc(13px*var(--fz,1));margin-top:2px}
+.hero .stats{display:flex;gap:8px;margin:12px 0 10px}.hero .st{flex:1;background:rgba(255,255,255,.16);border-radius:10px;padding:8px 10px}
+.hero .st b{display:block;font-size:calc(18px*var(--fz,1));font-family:var(--mono)}.hero .st span{font-size:11px;opacity:.9}
+.hero .bar{background:rgba(255,255,255,.28);height:6px}.hero .bar i{background:currentColor}
+.go{display:flex;align-items:center;gap:10px;width:100%;padding:14px;border:0;border-radius:12px;background:var(--panel);border:1px solid var(--acc);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.go b{display:block}.go span{font-size:13px;color:var(--mut)}.go .arr{margin-left:auto;font-size:22px;color:var(--acc)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;gap:2px;min-height:104px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;cursor:pointer;font:inherit;color:var(--fg)}
+.tile:active{transform:scale(.98)}.tile:disabled{opacity:.45;cursor:default}
+.tile .ic{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,transparent);display:grid;place-items:center;font-size:18px;margin-bottom:6px}
+.tile b{font-size:calc(15px*var(--fz,1));line-height:1.2}.tile span{font-size:calc(12.5px*var(--fz,1));color:var(--mut);line-height:1.3}
+.tile.hot{border-color:var(--acc)}.tile.hot b{color:var(--acc)}
+details.caps{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:2px 14px}
+details.caps>summary{list-style:none;cursor:pointer;font-weight:600;font-size:calc(16px*var(--fz,1));padding:12px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.caps>summary::-webkit-details-marker{display:none}details.caps>summary::after{content:"▾";color:var(--mut);transition:transform .2s;margin-left:auto}
+details.caps[open]>summary::after{transform:rotate(180deg)}
+details.caps>div,details.caps>p{margin-bottom:12px}
+.pill{font-size:12px;color:var(--mut);font-weight:400}
+.tpb{display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}
+.tpb .l{display:flex;justify-content:space-between;gap:8px;font-size:calc(14px*var(--fz,1))}.tpb .l span{color:var(--mut);white-space:nowrap;font-family:var(--mono);font-size:12px}
+.tpb .bar{height:5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.fchip{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:7px 13px;font:inherit;font-size:calc(14px*var(--fz,1));cursor:pointer;min-height:38px}
+.fchip.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.sec2{font-size:calc(13px*var(--fz,1));color:var(--mut);margin:6px 0 -4px;font-weight:600;letter-spacing:.02em}
+.btn.big{width:100%;align-self:stretch;padding:14px;font-size:calc(16px*var(--fz,1));text-align:center}
+.hm2{display:flex;gap:4px;align-items:flex-end;height:70px}.hm2 i{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:3px;opacity:.9}
+.hmx{display:flex;gap:4px;font-size:10px;color:var(--mut)}.hmx span{flex:1;text-align:center}
+table.t2{width:100%;border-collapse:collapse}table.t2 td{padding:6px 4px;border-bottom:1px solid var(--line);font-size:calc(14px*var(--fz,1))}
+.zoom2{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);overflow:auto;-webkit-overflow-scrolling:touch}
+.zoom2 img{width:230%;max-width:none;height:auto;display:block}
+.zoom2 button{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:51;width:44px;height:44px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:22px}
+.view:not(.pick) img{cursor:zoom-in}
+.warnb{color:var(--bad)!important;border-color:var(--bad)!important}
+</style>
+<nav id="bn" hidden></nav>
+<script>
+/* ===== v8: capa de uso portada del quiz de Histología (barra inferior, inicio, Estudiar, Más) ===== */
+(()=>{
+const VER="20261225";
+const W=window;
+const BNI=[["home","🏠","Inicio"],["study","📖","Estudiar"],["atlas","🔬","Atlas"],["prog","📊","Progreso"],["more","⚙️","Más"]];
+function bn(show,cur){const n=document.getElementById("bn");if(!n)return;n.hidden=!show;document.body.classList.toggle("hasbn",!!show);if(show)n.innerHTML=BNI.map(([k,i,t])=>`<button class="${k===cur?"on":""}" data-bn="${k}"><b>${i}</b>${t}</button>`).join("")}
+function go2(k){if(k==="home")home();else if(k==="study")study();else if(k==="atlas"){AT.c=null;atlas()}else if(k==="prog")progress();else if(k==="more")more();window.scrollTo(0,0)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-bn]");if(b)go2(b.dataset.bn)});
+
+/* ---- envolver pantallas existentes: mostrar u ocultar la barra ---- */
+function wrap(name,fn){const o=W[name];if(typeof o!=="function")return;W[name]=function(){fn&&fn();const r=o.apply(this,arguments);return r}}
+function wrapAfter(name,fn){const o=W[name];if(typeof o!=="function")return;W[name]=function(){const r=o.apply(this,arguments);fn&&fn();return r}}
+wrap("render",()=>bn(false));
+["pracView","vfView","cards","listView"].forEach(n=>wrap(n,()=>bn(false)));
+["atlas","atlasCase","cmpScreen"].forEach(n=>wrapAfter(n,()=>bn(true,"atlas")));
+["notesScreen","repScreen"].forEach(n=>wrapAfter(n,()=>bn(true,"more")));
+
+/* ---- última actividad ---- */
+{const o=W.rec;W.rec=function(c){try{const M=META();M.last=ckey(c);M.lastT=Date.now()}catch(e){}return o.apply(this,arguments)}}
+
+/* ---- historial de exámenes ---- */
+{const o=W.fin;W.fin=function(){try{if(S.mode==="exam"&&!S.logged&&S.q){S.logged=1;const t=S.q.reduce((a,x)=>a+x.pts,0),m=S.q.reduce((a,x)=>a+x.max,0),M=META();(M.exams=M.exams||[]).push({d:ymd(),pct:m?Math.round(t/m*100):0,n:S.q.length,s:S.tEnd&&S.t0?Math.round((S.tEnd-S.t0)/1000):0});SAVEM()}}catch(e){}return o.apply(this,arguments)}}
+
+/* ---- ampliar imagen al tocarla (no mientras hay que tocar para ubicar) ---- */
+document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest(".view img");if(!im||im.closest(".view.pick")||!im.src)return;
+ const z=document.createElement("div");z.className="zoom2";z.innerHTML=`<button aria-label="Cerrar">✕</button><img src="${im.src}" alt="Imagen ampliada">`;z.onclick=()=>z.remove();document.body.appendChild(z)});
+
+/* ---- "Mi respuesta era correcta" en el modo escrito ---- */
+document.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#ovr"))return;const q=S.q&&S.q[S.i];if(!q)return;const r=q.ires[q.idi];if(!r||r.hit)return;const key=q.ids[q.idi];r.hit=true;r.ov=true;
+ const st=ST(),k=ckey(q.c)+"|"+key,v=st[k];if(v){v.k++;v.m=Math.max(0,v.m-1);v.b=Math.min(4,Math.max(1,v.b+1));v.d=Date.now()+INT[v.b]*864e5;SAVE()}render()});
+
+/* ---- utilidades ---- */
+const openD=new Set();
+function mastery(){const e=ST(),by={};let tot=0,m=0,seen=0;for(const c of CASES){const ck=ckey(c),b=by[c.sec+"|"+c.tp]=by[c.sec+"|"+c.tp]||{tot:0,m:0};for(const nm of Object.keys(c.col||c.num||c.t||{})){tot++;b.tot++;const v=e[ck+"|"+nm];if(v){seen++;if(v.b>=3){m++;b.m++}}}}return{tot,m,seen,by}}
+function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600)}
+const tile=(id,ic,t,s,hot,dis)=>`<button class="tile ${hot?"hot":""}" id="${id}" ${dis?"disabled":""}><div class="ic">${ic}</div><b>${t}</b><span>${s}</span></button>`;
+function planToday(){const P=planInfo(),sc=META().exsc||"",R=revSets(),e=ST(),kk=c=>Object.keys(c.col||c.num||c.t||{});const due=R.due.cases.filter(c=>!sc||c.sec===sc).slice(0,12);const un=shuf(CASES.filter(c=>(!sc||c.sec===sc)&&kk(c).length&&!kk(c).some(nm=>e[ckey(c)+"|"+nm]))).slice(0,Math.max(3,P?P.nu:3));const L=[...new Set([...due,...un])];if(!L.length)return;start(L,"rev",R.due.foc)}
+
+/* ---- INICIO ---- */
+function home2(){CONTR=false;const R=revSets(),P=planInfo();GOAL=(P&&!P.over&&P.goal)||20;const M=META(),s=mastery(),hoy=M.days[ymd()]||0,pc=s.tot?Math.round(s.m/s.tot*100):0,q=quickList(),np=pracPool(c=>PRP(c)).length;
+ const cont=S.q&&!S.fin?`<button class="go" id="cn"><div><b>Continuar</b><span>Caso ${S.i+1} de ${S.q.length} de tu tanda actual</span></div><div class="arr">›</div></button>`:"";
+ const lc=M.last?CASES.find(c=>ckey(c)===M.last):null;
+ const seg=!cont&&lc?`<button class="go" id="sg"><div><b>Seguir donde quedé</b><span>${esc(LBL[lc.tp]||"TP "+lc.tp)}</span></div><div class="arr">›</div></button>`:"";
+ const plan=P&&!P.over?`<div class="card"><b>Faltan ${P.d} ${P.d>1?"días":"día"} para el examen</b><p class="fb" style="margin:0">Te quedan ${P.R} estructuras sin dominar y ${P.U} láminas sin ver. Meta de hoy: <b>${P.goal}</b> respuestas (hiciste ${hoy}).</p><button class="btn" id="pt2">Estudiar lo de hoy</button></div>`:"";
+ const secs=SECS.map(x=>{const L=CASES.filter(c=>c.sec===x.id),tps=[...new Set(L.map(c=>c.tp))],b=Object.keys(s.by).filter(k=>k.startsWith(x.id+"|")).reduce((a,k)=>({tot:a.tot+s.by[k].tot,m:a.m+s.by[k].m}),{tot:0,m:0});
+  return `<details class="caps" data-d="${x.id}" ${openD.has(x.id)?"open":""}><summary><span>${x.name}</span><span class="pill">${b.m}/${b.tot} dominadas</span></summary><p class="fb" style="margin-top:0">${x.sub} · ${L.length} casos</p>
+  <div class="row" style="margin-bottom:10px"><button class="btn" data-s="${x.id}">Todos</button><button class="btn ghost" data-x="${x.id}">Examen (${EXN})</button><button class="btn ghost" data-k="${x.id}">Tarjetas</button></div>
+  <div style="display:grid;gap:8px">${tps.map(t=>{const z=s.by[x.id+"|"+t]||{tot:0,m:0};return `<button class="tpb" data-s="${x.id}" data-t="${t}"><div class="l"><b style="font-weight:500">${esc(LBL[t]||"TP "+t)}</b><span>${z.m}/${z.tot}</span></div><div class="bar"><i style="width:${z.tot?z.m/z.tot*100:0}%"></i></div></button>`}).join("")}</div>
+  ${x.id==="atl"?`<p class="sec2" style="margin-top:14px">Por tipo</p><div class="chips">${TIPOS.map(([k,n])=>`<button class="fchip" data-mt="${k}">${n}</button>`).join("")}</div><div style="margin-top:12px">${atlFilter()}</div>`:""}</details>`}).join("");
+ $("#app").innerHTML=`<div class="hero"><h1>Anatomía</h1><div class="hs">Quiz de estudio por imágenes · ${CASES.length} casos</div>
+  <div class="stats"><div class="st"><b>${s.m} <small style="font-size:11px;font-weight:500">${pc}%</small></b><span>dominadas</span></div><div class="st"><b>${streak()} d</b><span>racha</span></div><div class="st"><b>${hoy}/${GOAL}</b><span>hoy</span></div></div>
+  <div class="bar"><i style="width:${s.tot?s.m/s.tot*100:0}%"></i></div></div>
+  ${cont}${seg}${plan}
+  <h2>Empezar ya</h2><div class="tiles">
+  ${tile("rv","🔁","Repaso del día",R.due.n?R.due.n+" para repasar hoy":"Nada pendiente",R.due.n,!R.due.n)}
+  ${tile("er","❗","Mis errores",R.err.n+" a reforzar",R.err.n,!R.err.n)}
+  ${tile("qk","⚡","Repaso rápido","Unos 5 minutos",0,!q.L.length)}
+  ${tile("xm","🏁","Examen mixto",EXN+" casos con tiempo")}
+  ${tile("prl","🧪","Práctico de laboratorio","Reconocé la pieza")}
+  ${tile("prp","🔬","Práctico de preparados","Números, marcas y colores",0,!np)}
+  ${tile("vf","✅","Verdadero o falso","Tandas rápidas")}
+  ${tile("tj","🗂️","Tarjetas","Mostrá y calificá")}</div>
+  <h2>Por sección</h2>${secs}`;
+ const cn=$("#cn");if(cn)cn.onclick=render;const sg=$("#sg");if(sg)sg.onclick=()=>start(CASES.filter(c=>c.sec===lc.sec&&c.tp===lc.tp));const p2=$("#pt2");if(p2)p2.onclick=planToday;
+ $("#rv").onclick=()=>startRev("due");$("#er").onclick=()=>startRev("err");$("#qk").onclick=()=>{const k=quickList();if(k.L.length)start(k.L,"rev",k.foc)};$("#xm").onclick=()=>startExam();$("#prl").onclick=()=>startPrac();$("#prp").onclick=()=>startPrac(c=>PRP(c));$("#vf").onclick=startVF;$("#tj").onclick=()=>startCards();
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>start(CASES.filter(c=>c.sec===b.dataset.s&&(!b.dataset.t||c.tp===b.dataset.t))));
+ document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>startExam(b.dataset.x));
+ document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>startCards(b.dataset.k));
+ document.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>start(CASES.filter(c=>c.sec==="atl"&&tipoOk(c,b.dataset.mt))));
+ document.querySelectorAll("details.caps").forEach(d=>d.ontoggle=()=>{d.open?openD.add(d.dataset.d):openD.delete(d.dataset.d)});
+ atlFilterWire();bn(true,"home")}
+
+/* ---- ESTUDIAR (filtros) ---- */
+const STY={sec:"",tp:"",tipo:"",only:"",len:20};
+function seenSets(){const seen=new Set(),wrong=new Set();for(const[k,v]of Object.entries(ST())){const ck=k.split("|").slice(0,3).join("|");seen.add(ck);if(!k.includes("|#")&&v.m>0&&v.b<3)wrong.add(ck)}return{seen,wrong}}
+function stPool(){const{seen,wrong}=seenSets(),M=META().marks;return CASES.filter(c=>(!STY.sec||c.sec===STY.sec)&&(!STY.tp||c.tp===STY.tp)&&(!STY.tipo||(c.sec==="atl"&&tipoOk(c,STY.tipo)))&&(STY.only===""||(STY.only==="new"&&!seen.has(ckey(c)))||(STY.only==="wrong"&&wrong.has(ckey(c)))||(STY.only==="star"&&M[ckey(c)])))}
+const chipRow=(key,opts)=>`<div class="chips">${opts.map(([v,n])=>`<button class="fchip ${String(STY[key])===String(v)?"on":""}" data-f="${key}" data-v="${v}">${n}</button>`).join("")}</div>`;
+function study(){const L=stPool(),n=L.length,tps=STY.sec?[...new Set(CASES.filter(c=>c.sec===STY.sec).map(c=>c.tp))]:[];
+ const mode=(on,set)=>`<div class="chips"><button class="fchip ${!on?"on":""}" data-m="${set}0">Opciones</button><button class="fchip ${on?"on":""}" data-m="${set}1">Escribiendo</button></div>`;
+ $("#app").innerHTML=`<div class="top"><h1>Estudiar</h1></div>
+  <p class="sec2">Sección</p>${chipRow("sec",[["","Todas"],...SECS.map(s=>[s.id,s.name.split(":")[0]])])}
+  ${STY.sec?`<p class="sec2">Capítulo o TP</p><div class="chips"><button class="fchip ${!STY.tp?"on":""}" data-f="tp" data-v="">Todos</button>${tps.map(t=>`<button class="fchip ${STY.tp===t?"on":""}" data-f="tp" data-v="${esc(t)}">${esc((LBL[t]||"TP "+t).split(" · ")[0])}</button>`).join("")}</div>`:""}
+  ${STY.sec==="atl"?`<p class="sec2">Tipo de pieza</p><div class="chips"><button class="fchip ${!STY.tipo?"on":""}" data-f="tipo" data-v="">Todos</button>${TIPOS.map(([k,nm])=>`<button class="fchip ${STY.tipo===k?"on":""}" data-f="tipo" data-v="${k}">${nm}</button>`).join("")}</div>`:""}
+  <p class="sec2">Solo</p>${chipRow("only",[["","Todos"],["new","Nuevos"],["wrong","Fallados"],["star","Marcados ★"]])}
+  <p class="sec2">Cantidad de casos</p>${chipRow("len",[[10,"10"],[20,"20"],[40,"40"],[0,"Todos"]])}
+  ${STY.sec!=="atl"?`<p class="sec2">Neurología y Esplacnología: responder</p>${mode(TYPED,"t")}`:""}
+  ${!STY.sec||STY.sec==="atl"?`<p class="sec2">Atlas: responder</p>${mode(ATYPED,"a")}`:""}
+  <div style="height:6px"></div><button class="btn big" id="go" ${n?"":"disabled"}>Empezar (${n} ${n===1?"caso":"casos"})</button>`;
+ document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const k=b.dataset.f;STY[k]=k==="len"?+b.dataset.v:b.dataset.v;if(k==="sec"){STY.tp="";STY.tipo=""}study()});
+ document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const[w,v]=[b.dataset.m[0],b.dataset.m[1]==="1"];if(w==="t"){TYPED=v;try{localStorage.setItem("qa_typed",v?"1":"0")}catch(e){}}else setAT(v);study()});
+ const g=$("#go");if(g)g.onclick=()=>{const P=stPool();start(STY.len?shuf(P).slice(0,STY.len):P)};
+ bn(true,"study")}
+
+/* ---- PROGRESO: gráfico de 14 días e historial de exámenes ---- */
+wrapAfter("progress",()=>{const M=META(),d=[],lb=[];for(let i=13;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);d.push(M.days[ymd(x)]||0);lb.push(x.getDate())}const mx=Math.max(1,...d);
+ const ex=(M.exams||[]).slice(-8).reverse();
+ const h=`<div class="card"><h2>Últimos 14 días</h2><div class="hm2">${d.map(v=>`<i style="height:${Math.max(4,v/mx*100)}%" title="${v}"></i>`).join("")}</div><div class="hmx">${lb.map(v=>`<span>${v}</span>`).join("")}</div><p class="fb" style="margin:0">Respuestas por día. Racha actual: <b>${streak()}</b> ${streak()===1?"día":"días"}.</p></div>`+(ex.length?`<div class="card"><h2>Exámenes</h2><table class="t2">${ex.map(e=>`<tr><td>${e.d}</td><td>${e.n} casos</td><td>${e.pct}%</td><td>${e.s?Math.floor(e.s/60)+" min":""}</td></tr>`).join("")}</table></div>`:"");
+ const c=document.querySelector("#app .card");if(c)c.insertAdjacentHTML("afterend",h);bn(true,"prog")});
+
+/* ---- MÁS ---- */
+let CONF=0;
+function more(){const M=META(),nm=Object.keys(M.marks).length,nn=Object.values(NOTES()).filter(Boolean).length,nr=REPS().length;
+ $("#app").innerHTML=`<div class="top"><h1>Más</h1></div>
+  ${planCard()}
+  <div class="card"><h2>Apariencia</h2>${lookCard()}</div>
+  <div class="card"><h2>Examen mixto</h2><label class="small" style="display:flex;gap:8px;align-items:center">Preguntas: <select id="xn" class="inp" style="width:auto;padding:4px 8px">${[10,15,30].map(n=>`<option ${n===EXN?"selected":""}>${n}</option>`).join("")}</select> · ${QLIM} s por caso</label></div>
+  <div class="card"><h2>Mis cosas</h2><div class="row"><button class="btn ghost" id="mk" ${nm?"":"disabled"}>Marcados (${nm})</button><button class="btn ghost" id="mn" ${nn?"":"disabled"}>Mis notas (${nn})</button><button class="btn ghost" id="rpl" ${nr?"":"disabled"}>Reportes (${nr})</button></div></div>
+  <div class="card"><h2>Copia de seguridad</h2><p class="fb" style="margin:0">Tu progreso vive solo en este navegador. Descargá una copia de vez en cuando, y siempre antes de cambiar de celular.</p>
+   <div class="row"><button class="btn" id="bd">Descargar copia</button><label class="btn ghost" style="display:inline-block;margin:0">Restaurar copia<input type="file" id="bf" accept=".json,application/json" hidden></label><button class="btn ghost" id="bc">Exportar CSV</button></div><p class="small" id="bm" style="margin:0"></p>
+   <details><summary class="small" style="cursor:pointer">Copiar o pegar como código (alternativa)</summary><div style="margin-top:8px;display:grid;gap:8px"><textarea class="inp" id="bk" readonly>${JSON.stringify({st:ST(),meta:META()}).replace(/</g,"&lt;")}</textarea><div class="row"><button class="btn ghost" id="bkc">Copiar</button></div><textarea class="inp" id="imp" placeholder="Pegá acá el código para restaurar"></textarea><div class="row"><button class="btn ghost" id="impb">Restaurar</button><span class="small" id="impm"></span></div></div></details></div>
+  <div class="card"><h2>Ayuda</h2><p class="fb" style="margin:0">Atajos de teclado: 1–4 para elegir, Enter para seguir; en tarjetas, espacio para mostrar y 1 o 2 para calificar; en Verdadero o falso, V y F.</p><p class="small" id="sy" style="margin:0">${syncTxt()}</p><div class="row"><button class="btn ghost" id="gsh">Ver la guía de uso</button></div></div>
+  <div class="card"><h2>Borrar progreso</h2><p class="fb" style="margin:0">Reinicia lo que acertaste y fallaste, la racha y el historial de exámenes. Tus notas, marcas y «ya me la sé» se conservan. Hacé antes una copia.</p><button class="btn ghost warnb" id="rs">Borrar mi progreso…</button></div>
+  <p class="small" style="text-align:center">Versión ${VER} · ${CASES.length} casos · funciona sin internet una vez instalada.</p>`;
+ planWire();
+ {const d=$("#exd");if(d)d.onchange=()=>{META().exam=d.value;SAVEM();more()};const s=$("#exs");if(s)s.onchange=()=>{META().exsc=s.value;SAVEM();more()}}
+ $("#xn").onchange=e=>{EXN=+e.target.value;try{localStorage.setItem("qa_xn",EXN)}catch(x){}};
+ $("#mk").onclick=()=>start(CASES.filter(c=>META().marks[ckey(c)]));$("#mn").onclick=()=>notesScreen();$("#rpl").onclick=repScreen;
+ $("#bd").onclick=()=>{dl("anatomia-copia-"+ymd()+".json",JSON.stringify({v:2,st:ST(),meta:META()}),"application/json");$("#bm").textContent="Copia descargada."};
+ $("#bf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o.st!=="object")throw 0;if(!confirm("Se suma esa copia a tu progreso actual (se queda con lo más avanzado de cada estructura). ¿Seguir?"))return;mergeIn(o.st,o.meta);if(o.meta&&o.meta.exams){const M=META(),seen=new Set((M.exams||[]).map(x=>x.d+"|"+x.s+"|"+x.pct));M.exams=(M.exams||[]).concat(o.meta.exams.filter(x=>!seen.has(x.d+"|"+x.s+"|"+x.pct)));SAVEM()}_st=null;_m=null;PUSH();$("#bm").textContent="Copia restaurada.";setTimeout(progress,700)}catch(x){$("#bm").textContent="Ese archivo no es una copia válida."}};r.readAsText(f)};
+ $("#bc").onclick=()=>dl("progreso_anatomia.csv","\ufeff"+csvText(),"text/csv");
+ wireBackup();
+ $("#gsh").onclick=()=>{try{localStorage.removeItem("qa_guide")}catch(e){}home();window.scrollTo(0,0)};
+ $("#rs").onclick=()=>{if(!confirm("¿Borrar TODO tu progreso (aciertos, fallos, racha y exámenes)?"))return;if(!confirm("Última confirmación: no se puede deshacer. ¿Seguro?"))return;_st={};SAVE();const M=META();M.days={};M.exams=[];delete M.last;delete M.lastT;SAVEM();home()};
+ bn(true,"more")}
+
+/* ---- enganchar ---- */
+W.home=home2;W.study=study;W.more=more;
+bn(false);home2();
+})();
 </script>
